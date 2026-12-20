@@ -1,5 +1,7 @@
 package fr.epita.assistants.linkedlist;
 
+import java.util.Objects;
+
 public class LinkedList<T extends Comparable<T>> {
 
     private static class Node<T> {
@@ -32,8 +34,10 @@ public class LinkedList<T extends Comparable<T>> {
      **/
     public void insert(T e) {
         Node<T> newNode = new Node<>(e);
-        size++;
-        if (head == null || e.compareTo(head.data) <= 0)
+        // null elements go at the end of the list, so they never take
+        // part in a compareTo() call, neither as `e` nor as stored data.
+        if (head == null
+                || (e != null && (head.data == null || e.compareTo(head.data) <= 0)))
         {
             newNode.next = head;
             head = newNode;
@@ -41,12 +45,13 @@ public class LinkedList<T extends Comparable<T>> {
         else
         {
             Node<T> current = head;
-            while (current.next != null && e.compareTo(current.next.data) > 0)
+            while (current.next != null && current.next.data != null
+                    && (e == null || e.compareTo(current.next.data) > 0))
                 current = current.next;
             newNode.next = current.next;
             current.next = newNode;
         }
-
+        size++;
     }
 
     /**
@@ -78,7 +83,7 @@ public class LinkedList<T extends Comparable<T>> {
         if (head == null)
             return null;
 
-        if (e.equals(head.data))
+        if (Objects.equals(e, head.data))
         {
             T r = head.data;
             head = head.next;
@@ -87,7 +92,7 @@ public class LinkedList<T extends Comparable<T>> {
         }
 
         Node<T> current = head;
-        while (current.next != null && !e.equals(current.next.data))
+        while (current.next != null && !Objects.equals(e, current.next.data))
             current = current.next;
 
         if (current.next != null)
